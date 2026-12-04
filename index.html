@@ -193,6 +193,8 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .cat-head{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:400;margin-bottom:10px}
 .place-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--soft);flex-wrap:wrap}
 .place-form{display:grid;grid-template-columns:2fr 1.4fr 2fr 80px auto;gap:8px;margin-top:24px}
+.trip-map .leaflet-tile-pane{filter:saturate(.75) sepia(.12)}
+body.dark .trip-map .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) saturate(.5) brightness(.95)}
 .pin-icon{background:none;border:none}
 .map-pin{display:block;position:relative;filter:drop-shadow(0 3px 3px rgba(36,31,26,.35))}
 .map-pin .cat-dot{box-shadow:0 0 0 2.5px #FFF6EC}
@@ -560,7 +562,7 @@ function mountTripMap(){
     el=document.getElementById('tripMap');if(!el||el._leaflet_id)return;t=curTrip();if(!t)return;
     var pts=visiblePlaces(t).filter(function(p){return p.lat!=null});
     tripMap=L.map(el,{scrollWheelZoom:false,zoomControl:true});
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(ui.dark?'dark_all':'light_all')+'/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(tripMap);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(tripMap);
     var markers={};
     pts.forEach(function(p){var c=catOf(p);var m=L.marker([p.lat,p.lng],{title:p.name,alt:p.name+', '+CATS[c].l,icon:L.divIcon({className:'pin-icon',html:'<span class="map-pin" style="--pc:'+CATS[c].c+'">'+catIcon(c,30)+'</span>',iconSize:[34,40],iconAnchor:[17,38],popupAnchor:[0,-34]})}).addTo(tripMap);
       var sub=[whenText(p),p.note].filter(Boolean).join('. ');
