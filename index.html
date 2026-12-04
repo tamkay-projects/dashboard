@@ -183,6 +183,24 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 @media (max-width:900px){.s4,.s5,.s7,.s8{grid-column:span 12}.wrap{padding:0 18px}.hide-sm{display:none}}
 @media (min-width:1400px){.card{padding:30px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.cat-dot{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
+.cat-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.cat-chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 13px 0 7px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:13px;font-weight:500;transition:opacity .2s,background-color .2s}
+.cat-chip.off{opacity:.5;background:transparent}
+.cat-chip.off .cat-dot{filter:grayscale(1)}
+.trip-map{height:440px;border-radius:18px;overflow:hidden;border:1px solid var(--line);isolation:isolate;z-index:0;background:var(--soft2)}
+.cat-group{margin-top:28px}
+.cat-head{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:400;margin-bottom:10px}
+.place-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--soft);flex-wrap:wrap}
+.place-form{display:grid;grid-template-columns:2fr 1.4fr 2fr 80px auto;gap:8px;margin-top:24px}
+.pin-icon{background:none;border:none}
+.map-pin{display:block;position:relative;filter:drop-shadow(0 3px 3px rgba(36,31,26,.35))}
+.map-pin .cat-dot{box-shadow:0 0 0 2.5px #FFF6EC}
+.map-pin::after{content:'';position:absolute;left:50%;top:29px;transform:translateX(-50%);border:6px solid transparent;border-top:9px solid var(--pc)}
+.map-pop{font-family:'DM Sans',system-ui,sans-serif;font-size:13px;line-height:1.45;min-width:190px;color:#241F1A}
+.map-pop .muted{color:#6A5E52}
+.map-pop a{color:#2E5A73;font-weight:600}
+@media (max-width:800px){.place-form{grid-template-columns:1fr 1fr}.trip-map{height:340px}}
 </style>
 </head>
 <body>
@@ -438,7 +456,7 @@ function viewTrip(){
   var tab=ui.tripTab||'plan',days=tripDays(t);
   var h='<div style="position:relative;height:300px;overflow:hidden;background:#241F1A">'+img(t.cover||S.settings.defaultTrip,'','width:100%;height:100%;object-fit:cover;opacity:.85')+'<span style="position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(20,16,12,.8))"></span>'+
   '<div style="position:absolute;left:0;right:0;bottom:0"><div class="wrap" style="padding-bottom:24px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;color:#FFF6EC"><div style="flex:1 1 300px;min-width:0"><div class="row" style="margin-bottom:8px">'+statusPill(t.status)+'</div><h1 class="serif" style="font-size:clamp(40px,6vw,60px);font-weight:400;line-height:1">'+esc(t.name)+'</h1><p style="margin:6px 0 0;color:#EADFCC">'+(t.start?fmtDate(t.start,{weekday:'short',day:'numeric',month:'short'})+' to '+fmtDate(t.end,{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'No dates yet')+'</p></div>'+
-  '<div class="row" style="flex-wrap:wrap"><button class="btn sm press" data-act="tripCover" data-id="'+esc(t.id)+'" style="background:rgba(255,246,236,.92);color:#241F1A;border:none">Change cover</button><button class="btn sm press" data-act="editTrip" data-id="'+esc(t.id)+'" style="background:rgba(255,246,236,.92);color:#241F1A;border:none">Edit details</button><a href="#tripmode" class="btn sm press" data-tm="'+esc(t.id)+'" style="background:#FFF6EC;color:#241F1A;border:none;font-weight:600">Open trip mode</a></div></div></div></div>';
+  '<div class="row" style="flex-wrap:wrap"><button class="btn sm press" data-act="tripCover" data-id="'+esc(t.id)+'" style="background:rgba(255,246,236,.92);color:#241F1A;border:none">Change cover</button><button class="btn sm press" data-act="editTrip" data-id="'+esc(t.id)+'" style="background:rgba(255,246,236,.92);color:#241F1A;border:none">Edit details</button><button class="btn sm press" data-act="importTrip" data-id="'+esc(t.id)+'" style="background:rgba(255,246,236,.92);color:#241F1A;border:none">Import</button><a href="#tripmode" class="btn sm press" data-tm="'+esc(t.id)+'" style="background:#FFF6EC;color:#241F1A;border:none;font-weight:600">Open trip mode</a></div></div></div></div>';
   h+='<main class="page" style="padding-top:24px"><div class="wrap"><div class="tabs" role="tablist" aria-label="Trip sections" style="margin-bottom:22px">'+[['plan','Itinerary'],['book','Bookings'],['pack','Packing'],['places','Places'],['notes','Notes'],['inspo','Inspiration']].map(function(x){return '<button role="tab" aria-selected="'+(tab===x[0])+'" class="press'+(tab===x[0]?' on':'')+'" data-act="tripTab" data-val="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="fade">';
   if(tab==='plan'){
     if(!days.length)h+='<div class="empty">Add start and end dates to get a day-by-day plan. <button class="btn sm press" data-act="editTrip" data-id="'+esc(t.id)+'">Add dates</button></div>';
@@ -455,10 +473,7 @@ function viewTrip(){
     h+='<div class="card" style="max-width:620px"><div class="row between" style="margin-bottom:10px"><span class="muted">'+pd+' of '+pk.length+' packed</span>'+(pk.length?'':'<button class="btn sm press" data-act="packStarter">Add a starter list</button>')+'</div><div class="bar" style="margin-bottom:14px"><span style="width:'+(pk.length?Math.round(pd/pk.length*100):0)+'%"></span></div><div style="display:flex;flex-direction:column;gap:6px">'+
     pk.map(function(x){return '<div class="row" style="gap:4px"><button class="check press" data-act="packToggle" data-id="'+esc(x.id)+'"><span class="box'+(x.done?' on':'')+'" style="'+(x.done?'background:var(--olive);border-color:var(--olive)':'')+'">'+(x.done?I.tick:'')+'</span><span class="'+(x.done?'done-text':'')+'">'+esc(x.text)+'</span></button><button class="x" data-act="packDel" data-id="'+esc(x.id)+'" aria-label="Remove '+esc(x.text)+'">'+I.x+'</button></div>'}).join('')+
     '</div><form class="row" data-form="pack" style="margin-top:12px"><input class="input" name="text" placeholder="Add an item" aria-label="Packing item" required><button class="btn dark press">Add</button></form></div>';}
-  if(tab==='places'){
-    h+='<div class="card"><p class="muted" style="margin:0 0 12px;font-size:14px">Each place opens in Google Maps for directions.</p><div style="display:flex;flex-direction:column;gap:8px">'+((t.places||[]).map(function(p,i){return '<div class="row" style="padding:10px 12px;border-radius:14px;background:var(--soft);flex-wrap:wrap"><span style="width:28px;height:28px;border-radius:50%;background:'+['#A65A3C','#2E5A73','#6B7A4B','#C98A3A'][i%4]+';color:#FFF6EC;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none">'+(i+1)+'</span><span style="flex:1;min-width:150px"><span style="display:block;font-weight:500">'+esc(p.name)+'</span><span class="muted" style="font-size:13px">'+esc([p.kind,p.day?'Day '+p.day:''].filter(Boolean).join(', '))+'</span></span><a class="btn sm press" href="'+mapsUrl(p.name+(t.name?' '+t.name:''))+'" target="_blank" rel="noopener">Directions</a><button class="x" data-act="delPlace" data-id="'+esc(p.id)+'" aria-label="Remove '+esc(p.name)+'">'+I.x+'</button></div>'}).join('')||'<p class="muted" style="margin:0">No places saved yet.</p>')+'</div>'+
-    '<form data-form="place" style="display:grid;grid-template-columns:2fr 1fr 90px auto;gap:8px;margin-top:14px"><input class="input" name="name" placeholder="Place name" aria-label="Place name" required><input class="input" name="kind" placeholder="Museum, café…" aria-label="Kind"><input class="input" name="day" type="number" min="1" placeholder="Day" aria-label="Day"><button class="btn dark press">Add</button></form></div>';
-  }
+  if(tab==='places')h+=placesTab(t);
   if(tab==='notes')h+='<div class="card" style="max-width:860px">'+editor('trips',t.id,'Ideas, tips, things to remember…')+'</div>';
   if(tab==='inspo'){var ins=t.inspo||[];
     h+='<div class="card"><div class="row between" style="margin-bottom:14px"><span class="muted">Pin photos that set the mood for this trip.</span><button class="btn dark press" data-act="pinPhoto">Pin a photo</button></div>'+(ins.length?'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:22px;padding:14px 6px">'+ins.map(function(p,i){return '<div class="pin lift" style="position:relative;--pin:'+['#A65A3C','#2E5A73','#C98A3A','#6B7A4B'][i%4]+';transform:rotate('+[-3,2,-1.5,3][i%4]+'deg)">'+img(p.url,'','height:200px')+'<button class="x" data-act="unpin" data-i="'+i+'" aria-label="Remove photo" style="position:absolute;right:4px;bottom:0">'+I.x+'</button></div>'}).join('')+'</div>':'<div class="empty">No photos pinned yet.</div>')+'</div>';}
@@ -483,6 +498,121 @@ function viewTripMode(){
   return h+'</div><a href="#trip" data-trip="'+esc(t.id)+'" class="btn" style="justify-content:center">Open full trip</a></div></div>';
 }
 
+/* ---------- places: categories, map, import ---------- */
+var CATS={
+  cafe:{l:'Cafés',c:'#A65A3C',p:'<path d="M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v3M11 3v3"/>'},
+  books:{l:'Bookshops',c:'#2E5A73',p:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>'},
+  shop:{l:'Clothes shopping',c:'#B07A2A',p:'<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'},
+  souvenir:{l:'Souvenirs',c:'#8A5A7A',p:'<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-2.5 0-4.5-1-4.5-3S10.5 4 12 9c1.5-5 4.5-5 4.5-3s-2 3-4.5 3"/>'},
+  market:{l:'Christmas markets',c:'#B0413E',p:'<path d="M12 3l5 7h-3l4 6h-4l2 3H8l2-3H6l4-6H7z"/><path d="M12 19v2"/>'},
+  bar:{l:'Bars',c:'#4B4370',p:'<path d="M5 5h14l-7 8z"/><path d="M12 13v7M8.5 20h7"/>'},
+  food:{l:'Restaurants',c:'#6B7A4B',p:'<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2 1-3 4-3 8h3"/>'},
+  insta:{l:'Photo spots',c:'#C4687F',p:'<rect x="3.5" y="6.5" width="17" height="13" rx="2.5"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6.5l1.2-2h3.6l1.2 2"/>'},
+  event:{l:'Concerts & events',c:'#2D7D78',p:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'},
+  sight:{l:'Sights & day trips',c:'#6A5E52',p:'<path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M10 20v-5h4v5"/>'}
+};
+var CAT_ORDER=['market','event','cafe','books','shop','souvenir','bar','food','insta','sight'];
+function catOf(p){if(p.cat&&CATS[p.cat])return p.cat;var k=(p.kind||'').toLowerCase();
+  if(/caf|coffee/.test(k))return 'cafe';if(/book/.test(k))return 'books';if(/souvenir|gift/.test(k))return 'souvenir';if(/shop|mall|outlet|store/.test(k))return 'shop';if(/market/.test(k))return 'market';if(/bar|pub|wine|cocktail/.test(k))return 'bar';if(/restaurant|food|dinner|lunch/.test(k))return 'food';if(/photo|insta/.test(k))return 'insta';if(/concert|event|show|ballet|opera/.test(k))return 'event';return 'sight'}
+function catIcon(cat,size){var c=CATS[cat]||CATS.sight,s=size||28;return '<span class="cat-dot" style="width:'+s+'px;height:'+s+'px;background:'+c.c+'" aria-hidden="true"><svg width="'+Math.round(s*.6)+'" height="'+Math.round(s*.6)+'" viewBox="0 0 24 24" fill="none" stroke="#FFF6EC" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+c.p+'</svg></span>'}
+function placeCity(p,t){return p.city||(t&&t.name)||''}
+function placeQuery(p,t){return [p.name,p.addr||placeCity(p,t)].filter(Boolean).join(', ')}
+function photosUrl(p,t){return 'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(p.name+' '+placeCity(p,t)+(p.cat==='insta'||p.cat==='market'?' winter':''))}
+function whenText(p){if(!p.date)return '';var s=fmtDate(p.date,{weekday:'short',day:'numeric',month:'short'});return s+(p.time?', '+p.time:'')}
+function placeArea(p,t){return p.area||p.city||''}
+function tripCities(t){var seen={},out=[];(t.places||[]).forEach(function(p){var c=placeArea(p,t);if(c&&!seen[c]){seen[c]=1;out.push(c)}});return out}
+function hiddenCats(){return ui.hideCats||[]}
+function visiblePlaces(t){var hc=hiddenCats(),city=ui.placeCity||'';return (t.places||[]).filter(function(p){return hc.indexOf(catOf(p))<0&&(!city||placeArea(p,t)===city)})}
+
+function placesTab(t){
+  var all=t.places||[],cities=tripCities(t),city=ui.placeCity||'',hc=hiddenCats();
+  if(city&&cities.indexOf(city)<0){city='';ui.placeCity=''}
+  var inCity=all.filter(function(p){return !city||placeArea(p,t)===city});
+  var counts={};inCity.forEach(function(p){var c=catOf(p);counts[c]=(counts[c]||0)+1});
+  var vis=visiblePlaces(t),missing=all.filter(function(p){return p.lat==null&&!p.geoFail}).length;
+  var h='<div class="card places-card">';
+  if(cities.length>1)h+='<div class="tabs" role="tablist" aria-label="City" style="margin-bottom:14px">'+[''].concat(cities).map(function(c){return '<button role="tab" aria-selected="'+(city===c)+'" class="press'+(city===c?' on':'')+'" data-act="placeCity" data-val="'+esc(c)+'">'+esc(c||'Everywhere')+'</button>'}).join('')+'</div>';
+  h+='<div class="cat-chips" role="group" aria-label="Show categories">'+CAT_ORDER.filter(function(c){return counts[c]}).map(function(c){var off=hc.indexOf(c)>=0;return '<button class="cat-chip press'+(off?' off':'')+'" data-act="catToggle" data-val="'+c+'" aria-pressed="'+(!off)+'">'+catIcon(c,22)+'<span>'+esc(CATS[c].l)+'</span><span class="muted">'+counts[c]+'</span></button>'}).join('')+'</div>';
+  if(all.length)h+='<div id="tripMap" class="trip-map" role="region" aria-label="Map of saved places"></div>'+(missing?'<p class="muted" style="font-size:13px;margin:8px 2px 0">Finding '+missing+' place'+(missing===1?'':'s')+' on the map…</p>':'');
+  var groups=CAT_ORDER.filter(function(c){return hc.indexOf(c)<0}).map(function(c){return{c:c,list:vis.filter(function(p){return catOf(p)===c})}}).filter(function(g){return g.list.length});
+  h+=groups.map(function(g){var list=g.list.slice();if(g.c==='event')list.sort(function(a,b){return ((a.date||'z')+(a.time||''))<((b.date||'z')+(b.time||''))?-1:1});
+    return '<section class="cat-group"><h3 class="serif cat-head">'+catIcon(g.c,24)+esc(CATS[g.c].l)+'</h3><div style="display:flex;flex-direction:column;gap:8px">'+list.map(function(p){
+      var sub=[whenText(p),p.note].filter(Boolean).join('. ');
+      return '<div class="place-row" data-pid="'+esc(p.id)+'">'+catIcon(catOf(p),30)+'<span style="flex:1;min-width:170px"><span style="display:block;font-weight:500">'+esc(p.name)+(p.lat==null&&p.geoFail?' <span class="muted" style="font-size:12px;font-weight:400">(not on map)</span>':'')+'</span>'+(sub?'<span class="muted" style="font-size:13px;display:block">'+esc(sub)+'</span>':'')+'<span class="muted" style="font-size:12px">'+esc([placeCity(p,t),p.day?'Day '+p.day:''].filter(Boolean).join(', '))+'</span></span>'+
+      '<span class="row" style="gap:6px;flex-wrap:wrap">'+(p.lat!=null?'<button class="btn sm press" data-act="showOnMap" data-id="'+esc(p.id)+'">Show on map</button>':'')+'<a class="btn sm press" href="'+mapsUrl(placeQuery(p,t))+'" target="_blank" rel="noopener">Directions</a><a class="btn sm press" href="'+(p.link?esc(safeUrl(p.link)):photosUrl(p,t))+'" target="_blank" rel="noopener">'+(p.link?'Tickets':(p.cat==='insta'?'Winter photos':'Photos'))+'</a></span>'+
+      '<button class="x" data-act="delPlace" data-id="'+esc(p.id)+'" aria-label="Remove '+esc(p.name)+'">'+I.x+'</button></div>'}).join('')+'</div></section>'}).join('');
+  if(!all.length)h+='<p class="muted" style="margin:0">No places saved yet. Add one below, or use Import to add a whole list.</p>';
+  else if(!groups.length)h+='<p class="muted" style="margin:16px 0 0">All categories are hidden. Tap a category above to show it.</p>';
+  h+='<form data-form="place" class="place-form"><input class="input" name="name" placeholder="Place name" aria-label="Place name" required><select class="input" name="cat" aria-label="Category">'+CAT_ORDER.map(function(c){return '<option value="'+c+'">'+esc(CATS[c].l)+'</option>'}).join('')+'</select><input class="input" name="addr" placeholder="Address (for the map)" aria-label="Address"><input class="input" name="day" type="number" min="1" placeholder="Day" aria-label="Day"><button class="btn dark press">Add</button></form></div>';
+  return h;
+}
+
+/* map (Leaflet, loaded only when the Places tab opens) */
+var leafletState=0,leafletWait=[],tripMap=null;
+function needLeaflet(cb){if(window.L)return cb();leafletWait.push(cb);if(leafletState)return;leafletState=1;
+  var css=document.createElement('link');css.rel='stylesheet';css.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+  var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';s.onload=function(){var w=leafletWait;leafletWait=[];w.forEach(function(f){f()})};s.onerror=function(){leafletState=0;var el=document.getElementById('tripMap');if(el)el.innerHTML='<p class="muted" style="padding:20px">The map couldn\'t load. Check your connection and reopen this tab.</p>'};document.head.appendChild(s)}
+function mountTripMap(){
+  if(tripMap){try{tripMap.remove()}catch(e){}tripMap=null}
+  var el=document.getElementById('tripMap');if(!el)return;var t=curTrip();if(!t)return;
+  geocodeMissing(t);
+  needLeaflet(function(){
+    el=document.getElementById('tripMap');if(!el||el._leaflet_id)return;t=curTrip();if(!t)return;
+    var pts=visiblePlaces(t).filter(function(p){return p.lat!=null});
+    tripMap=L.map(el,{scrollWheelZoom:false,zoomControl:true});
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(ui.dark?'dark_all':'light_all')+'/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(tripMap);
+    var markers={};
+    pts.forEach(function(p){var c=catOf(p);var m=L.marker([p.lat,p.lng],{title:p.name,alt:p.name+', '+CATS[c].l,icon:L.divIcon({className:'pin-icon',html:'<span class="map-pin" style="--pc:'+CATS[c].c+'">'+catIcon(c,30)+'</span>',iconSize:[34,40],iconAnchor:[17,38],popupAnchor:[0,-34]})}).addTo(tripMap);
+      var sub=[whenText(p),p.note].filter(Boolean).join('. ');
+      m.bindPopup('<div class="map-pop"><strong>'+esc(p.name)+'</strong><span class="muted" style="display:block;font-size:12px">'+esc(CATS[c].l)+'</span>'+(sub?'<span style="display:block;margin-top:4px">'+esc(sub)+'</span>':'')+'<span style="display:flex;gap:10px;margin-top:6px"><a href="'+mapsUrl(placeQuery(p,t))+'" target="_blank" rel="noopener">Directions</a><a href="'+(p.link?esc(safeUrl(p.link)):photosUrl(p,t))+'" target="_blank" rel="noopener">'+(p.link?'Tickets':'Photos')+'</a></span></div>');
+      markers[p.id]=m});
+    tripMap._pins=markers;
+    var key=t.id+'|'+(ui.placeCity||''),v=(ui.mapView||{})[key];
+    if(v)tripMap.setView([v[0],v[1]],v[2]);else if(pts.length)tripMap.fitBounds(L.latLngBounds(pts.map(function(p){return[p.lat,p.lng]})).pad(.12),{maxZoom:15});else tripMap.setView([48.1486,17.1077],13);
+    tripMap.on('moveend',function(){var c=tripMap.getCenter();ui.mapView=ui.mapView||{};ui.mapView[key]=[+c.lat.toFixed(5),+c.lng.toFixed(5),tripMap.getZoom()];saveUi()});
+  });
+}
+
+/* find map positions for places that have none (OpenStreetMap Nominatim, max 1 request a second) */
+var geoQ=[],geoBusy=false,geoDone={},geoSeen={};
+function geocodeMissing(t){(t.places||[]).forEach(function(p){if(p.lat==null&&!p.geoFail&&!geoSeen[p.id]){geoSeen[p.id]=1;geoQ.push({tid:t.id,pid:p.id})}});geoRun()}
+function geoFetch(q){return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=sk,at&accept-language=en&q='+encodeURIComponent(q)).then(function(r){return r.ok?r.json():[]}).then(function(a){return a&&a[0]?{lat:+a[0].lat,lng:+a[0].lon}:null}).catch(function(){return null})}
+function geoSleep(){return new Promise(function(r){setTimeout(r,1100)})}
+function geoRun(){if(geoBusy||!geoQ.length)return;geoBusy=true;var job=geoQ.shift(),t=find('trips',job.tid),p=t&&(t.places||[]).filter(function(x){return x.id===job.pid})[0];
+  if(!p||p.lat!=null){geoBusy=false;return geoRun()}
+  var city=placeCity(p,t),tries=[p.addr?p.addr+(city&&p.addr.indexOf(city)<0?', '+city:''):null,p.name+', '+city].filter(Boolean),i=0;
+  (function next(){if(i>=tries.length){geoDone[p.id]={geoFail:true};return finish()}geoFetch(tries[i++]).then(function(r){return geoSleep().then(function(){if(r){geoDone[p.id]=r;finish()}else next()})})})();
+  function finish(){geoBusy=false;if(!geoQ.length||Object.keys(geoDone).length>=6)geoFlush();geoRun()}}
+function geoFlush(){var ids=Object.keys(geoDone);if(!ids.length)return;var byTrip={};S.trips.forEach(function(t){var changed=false;var places=(t.places||[]).map(function(p){if(geoDone[p.id]){changed=true;return Object.assign({},p,geoDone[p.id])}return p});if(changed)byTrip[t.id]=places});geoDone={};Object.keys(byTrip).forEach(function(id){patch('trips',id,{places:byTrip[id]})});softRender()}
+
+/* import from Claude: a JSON block with places, bookings, plan items, notes */
+function importForm(t){
+  modal('<h2 class="h2" style="font-size:24px">Import into '+esc(t.name)+'</h2><p class="muted" style="margin:6px 0 12px;font-size:14px">Paste the import text from Claude. New places, bookings and plan items are added; anything already in this trip is kept.</p><label class="f" for="impTxt" style="position:absolute;left:-9999px">Import text</label><textarea id="impTxt" class="input" name="txt" rows="9" required style="height:auto;width:100%;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;resize:vertical" placeholder="{ &quot;places&quot;: [ … ] }"></textarea><p id="impErr" role="alert" style="color:#9E5638;min-height:20px;margin:8px 0 0;font-size:13px"></p><div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn" data-close>Cancel</button><button class="btn dark">Import</button></div>',
+  function(fd){var raw=String(fd.get('txt')||'').trim().replace(/^```[a-z]*\s*/i,'').replace(/```\s*$/,'');var d;try{d=JSON.parse(raw)}catch(e){document.getElementById('impErr').textContent='That text isn\'t valid import data. Copy the whole block from Claude, including the first { and last }.';return false}
+    var r=applyImport(find('trips',t.id),d);toast('Imported '+r.places+' places, '+r.bookings+' bookings and '+r.items+' plan items');render();});
+}
+function applyImport(t,d){
+  var out={places:0,bookings:0,items:0},upd={};
+  if(d.trip){if(d.trip.start&&!t.start)upd.start=d.trip.start;if(d.trip.end&&!t.end)upd.end=d.trip.end}
+  var start=upd.start||t.start,end=upd.end||t.end;
+  var places=(t.places||[]).slice(),byName={};places.forEach(function(p,i){byName[(p.name||'').toLowerCase()]=i});
+  (d.places||[]).forEach(function(p){if(!p||!p.name)return;var clean={name:String(p.name),cat:CATS[p.cat]?p.cat:catOf(p),kind:p.kind||'',addr:p.addr||'',city:p.city||'',area:p.area||'',note:p.note||'',date:p.date||'',time:p.time||'',link:p.link||'',day:p.day||''};if(typeof p.lat==='number'&&typeof p.lng==='number'){clean.lat=p.lat;clean.lng=p.lng}
+    var k=clean.name.toLowerCase();if(k in byName){var old=places[byName[k]];places[byName[k]]=Object.assign({},old,clean,old.lat!=null&&clean.lat==null?{lat:old.lat,lng:old.lng}:{})}else{places.push(Object.assign({id:uid()},clean));byName[k]=places.length-1;out.places++}});
+  var bookings=(t.bookings||[]).slice();(d.bookings||[]).forEach(function(b){if(!b||!b.title)return;var dup=bookings.some(function(x){return x.title===b.title&&(x.ref||'')===(b.ref||'')});if(!dup){bookings.push({id:uid(),kind:b.kind||'Other',title:String(b.title),detail:b.detail||'',ref:b.ref||''});out.bookings++}});
+  var tmp=Object.assign({},t,{start:start,end:end});var days=tripDays(tmp).map(function(x){return{title:x.title||'',items:(x.items||[]).slice()}});
+  if(start){(d.plan||[]).forEach(function(it){if(!it||!it.date||!it.title)return;var i=daysBetween(start,it.date);if(i<0||i>=days.length)return;if(days[i].items.some(function(x){return x.title===it.title}))return;days[i].items.push({id:uid(),time:it.time||'',title:String(it.title),where:it.where||''});out.items++});
+    Object.keys(d.dayTitles||{}).forEach(function(dt){var i=daysBetween(start,dt);if(i>=0&&i<days.length&&!days[i].title)days[i].title=String(d.dayTitles[dt])})}
+  upd.places=places;upd.bookings=bookings;if(start)upd.days=days;
+  if(d.notesHtml&&(t.notesHtml||'').indexOf('data-import')<0)upd.notesHtml=(t.notesHtml||'')+'<div data-import="1">'+sanitize(d.notesHtml)+'</div>';
+  patch('trips',t.id,upd);return out;
+}
+app.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act,t;
+  if(a==='catToggle'){var h=hiddenCats().slice(),c=b.dataset.val,i=h.indexOf(c);if(i<0)h.push(c);else h.splice(i,1);ui.hideCats=h;saveUi();render()}
+  else if(a==='placeCity'){ui.placeCity=b.dataset.val;saveUi();render()}
+  else if(a==='importTrip'){t=find('trips',b.dataset.id);if(t)importForm(t)}
+  else if(a==='showOnMap'){var m=tripMap&&tripMap._pins&&tripMap._pins[b.dataset.id];if(m){var el=document.getElementById('tripMap');if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});tripMap.setView(m.getLatLng(),16);m.openPopup()}}
+});
+
 /* ---------- render ---------- */
 var dirtyWhileEditing=false;
 function editing(){var a=document.activeElement;return a&&app.contains(a)&&(a.isContentEditable||a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')}
@@ -491,6 +621,7 @@ function render(){
   var r=route();var v=r==='home'?viewHome():r==='courses'?viewCourses():r==='interests'?viewInterests():r==='trips'?viewTrips():r==='trip'?viewTrip():viewTripMode();
   app.innerHTML=(r==='tripmode'?'':nav(r))+v+(r==='tripmode'?'<nav class="top" style="position:static;border-top:1px solid var(--line);border-bottom:none"><div class="wrap" style="justify-content:center"><a class="tab" href="#home">Home</a><a class="tab" href="#trips">Trips</a><button class="icon-btn press" data-act="theme" aria-label="Toggle dark mode">'+(ui.dark?I.sun:I.moon)+'</button></div></nav>':'');
   mountEditors();
+  if(r==='trip'&&ui.tripTab==='places')mountTripMap();else if(tripMap){try{tripMap.remove()}catch(e){}tripMap=null}
   placePill();
   if(lastRoute&&lastRoute!==r){var m=app.querySelector('main');if(m){m.classList.remove('page-in');void m.offsetWidth;m.classList.add('page-in')}}
   lastRoute=r;
@@ -568,7 +699,7 @@ app.addEventListener('submit',function(e){
   if(k==='item'){var title=(fd.get('title')||'').trim();if(!title)return;var days=tripDays(t).map(function(d){return{title:d.title||'',items:(d.items||[]).slice()}}),di=+f.dataset.i;days[di].items.push({id:uid(),time:fd.get('time')||'',title:title,where:(fd.get('where')||'').trim()});tripPatch(t,{days:days});render()}
   if(k==='booking'){tripPatch(t,{bookings:(t.bookings||[]).concat([{id:uid(),kind:fd.get('kind'),title:fd.get('title').trim(),detail:(fd.get('detail')||'').trim(),ref:(fd.get('ref')||'').trim()}])});render()}
   if(k==='pack'){var tx=(fd.get('text')||'').trim();if(!tx)return;tripPatch(t,{packing:(t.packing||[]).concat([{id:uid(),text:tx,done:false}])});render();var p=app.querySelector('form[data-form="pack"] input');if(p)p.focus()}
-  if(k==='place'){tripPatch(t,{places:(t.places||[]).concat([{id:uid(),name:fd.get('name').trim(),kind:(fd.get('kind')||'').trim(),day:fd.get('day')||''}])});render()}
+  if(k==='place'){tripPatch(t,{places:(t.places||[]).concat([{id:uid(),name:fd.get('name').trim(),cat:fd.get('cat')||'sight',addr:(fd.get('addr')||'').trim(),day:fd.get('day')||''}])});render()}
 });
 app.addEventListener('input',function(e){
   var el=e.target;
